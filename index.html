@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Een nachtje weg voor jullie</title>
+<style>
+  :root{
+    --diep:#000; --bos:#07100b; --paneel:#0b1510; --rand:rgba(201,162,90,.3);
+    --goud:#c9a25a; --goud-licht:#e2c38a; --groen:#2f4a39; --crème:#ece4d3; --zacht:#a2a093;
+    --serif:Georgia,"Times New Roman",serif; --sans:-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--diep);color:var(--crème);line-height:1.65;-webkit-font-smoothing:antialiased}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+  button{font:inherit;cursor:pointer;color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  h1,h2,h3{font-family:var(--serif);font-weight:normal;letter-spacing:.01em}
+  .kicker{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--goud)}
+  section{padding:96px 0}
+  .kop{margin-bottom:40px}
+  .kop h2{font-size:clamp(30px,4vw,46px);margin-top:12px;line-height:1.15}
+  .kop p{color:var(--zacht);max-width:660px;margin-top:14px}
+  .verborgen{display:none !important}
+  .knop{display:inline-block;padding:13px 26px;border:1px solid var(--goud);color:var(--goud-licht);background:transparent;border-radius:99px;font-size:14px;letter-spacing:.06em;text-decoration:none;transition:background .3s,color .3s}
+  .knop:hover{background:var(--goud);color:var(--diep)}
+  .knop.vol{background:var(--goud);color:var(--diep)}
+  .knop.vol:hover{background:var(--goud-licht)}
+
+  /* hero slider */
+  .hero{position:relative;height:100vh;min-height:620px;overflow:hidden;background:var(--diep)}
+  .dia{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+  .dia.actief{opacity:1}
+  .dia img{transform:scale(1.06);transition:transform 7s ease}
+  .dia.actief img{transform:scale(1)}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.5) 55%,#000 100%);pointer-events:none}
+  .hero .inhoud{position:absolute;left:0;right:0;bottom:90px;z-index:2;text-align:center}
+  .hero h1{font-size:clamp(42px,7vw,88px);line-height:1.02;margin:16px 0 14px}
+  .hero p{color:var(--crème);opacity:.85;font-size:18px}
+  .pijl{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:50px;height:50px;border-radius:50%;border:1px solid var(--rand);background:rgba(12,20,16,.45);color:var(--crème);font-size:22px;line-height:1}
+  .pijl.links{left:22px}.pijl.rechts{right:22px}
+  .stippen{position:absolute;bottom:34px;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:10px}
+  .stip{width:26px;height:3px;border:0;background:rgba(236,228,211,.3);border-radius:3px;padding:0}
+  .stip.actief{background:var(--goud)}
+
+  /* kerstbericht */
+  .bonkaart{position:relative;max-width:720px;margin:0 auto 70px;padding:56px 48px;border-radius:22px;border:1px solid var(--goud);background:linear-gradient(135deg,#0b1510,#000 60%,#0b1510);text-align:center;overflow:hidden;animation:zweef 6s ease-in-out infinite;box-shadow:0 0 70px -22px rgba(201,162,90,.5)}
+  .bonkaart::before{content:"";position:absolute;inset:12px;border:1px dashed var(--rand);border-radius:14px;pointer-events:none}
+  .bonkaart::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(226,195,138,.22),transparent);animation:glans 5s ease-in-out infinite;pointer-events:none}
+  .bonkaart > *{position:relative;z-index:1}
+  .bonkaart .bedrag{font-family:var(--serif);font-size:clamp(90px,14vw,150px);color:var(--goud-licht);line-height:1;margin:14px 0 18px}
+  .bonkaart .tekst{color:var(--crème);font-size:17px;max-width:520px;margin:0 auto}
+  @keyframes zweef{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes glans{0%{left:-60%}60%,100%{left:120%}}
+  @media (prefers-reduced-motion:reduce){.bonkaart,.bonkaart::after{animation:none}}
+  @media (max-width:760px){ .bonkaart{padding:40px 26px} }
+
+  .bericht{background:var(--bos);text-align:center}
+  .bericht .kaart{max-width:760px;margin:0 auto;padding:56px 48px;border:1px solid var(--rand);border-radius:6px;background:linear-gradient(180deg,rgba(201,162,90,.06),transparent)}
+  .bericht h2{font-size:clamp(30px,4vw,44px);color:var(--goud-licht);margin:14px 0 22px}
+  .bericht p{color:var(--crème);font-size:18px;line-height:1.8}
+  .bericht .ondertekening{margin-top:26px;font-family:var(--serif);font-style:italic;color:var(--goud);font-size:20px}
+  .ornament{width:70px;height:1px;background:var(--goud);margin:22px auto}
+  @media (max-width:760px){ .bericht .kaart{padding:40px 26px} }
+
+  /* kamers */
+  .kamers{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .kamer{position:relative;display:block;text-align:left;border:1px solid var(--rand);border-radius:16px;overflow:hidden;background:var(--paneel);transition:transform .4s,border-color .4s,box-shadow .4s;padding:0}
+  .kamer:hover{transform:translateY(-6px);border-color:var(--goud);box-shadow:0 26px 50px -24px rgba(0,0,0,.8)}
+  .kamer .beeld{height:280px;overflow:hidden;position:relative}
+  .kamer .beeld img{transition:transform .8s}
+  .kamer:hover .beeld img{transform:scale(1.06)}
+  .kamer .naam{padding:20px 24px 24px}
+  .kamer .naam h3{font-size:24px;color:var(--crème)}
+  .kamer .naam span{display:block;margin-top:6px;color:var(--zacht);font-size:14px}
+  .kamer .lijn{position:absolute;top:14px;left:14px;background:rgba(12,20,16,.7);border:1px solid var(--rand);color:var(--goud-licht);padding:5px 11px;border-radius:99px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .kamer.aanbevolen .lijn{background:var(--goud);color:var(--diep);border-color:var(--goud)}
+  .kamer.placeholder .beeld{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d2b23,#0f1712);color:var(--zacht);font-family:var(--serif);font-style:italic}
+  @media (max-width:860px){ .kamers{grid-template-columns:1fr} }
+
+  .geld{margin-top:38px;padding:28px 32px;border-left:2px solid var(--goud);background:var(--paneel);border-radius:4px}
+  .geld p{color:var(--crème);font-size:16px;line-height:1.8}
+  .geld strong{color:var(--goud-licht);font-weight:600}
+
+  /* diner */
+  .diner{background:var(--bos)}
+  .diner .raster{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+  .diner .foto{height:440px;border-radius:16px;overflow:hidden;border:1px solid var(--rand)}
+  .diner ul{list-style:none;margin:22px 0;color:var(--crème)}
+  .diner li{padding:9px 0;border-top:1px solid var(--rand)}
+  .diner li::before{content:"· ";color:var(--goud);font-weight:bold}
+  .diner p{color:var(--zacht);margin-top:12px}
+  @media (max-width:860px){ .diner .raster{grid-template-columns:1fr} .diner .foto{height:300px} }
+
+  /* planning */
+  .planning{position:relative;padding-left:34px;max-width:780px;margin:0 auto}
+  .planning::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:1px;background:var(--rand)}
+  .stap{position:relative;padding:0 0 38px}
+  .stap::before{content:"";position:absolute;left:-31px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--goud);box-shadow:0 0 0 5px var(--diep)}
+  .stap .tijd{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--goud)}
+  .stap h3{font-size:24px;margin:6px 0 8px}
+  .stap p{color:var(--zacht)}
+  .dagkop{font-family:var(--serif);font-size:30px;color:var(--goud-licht);margin:0 0 30px -34px}
+
+  /* subpagina's */
+  .subpagina{min-height:100vh;padding:0 0 110px}
+  .terug{position:sticky;top:0;z-index:10;background:rgba(12,20,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--rand)}
+  .terug .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+  .terug button{background:none;border:0;font-size:14px;letter-spacing:.06em;color:var(--goud-licht)}
+  .terug span{font-family:var(--serif);color:var(--zacht);font-size:15px}
+  .detail-hero{height:72vh;min-height:460px;position:relative;overflow:hidden}
+  .detail-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,20,16,.2),rgba(12,20,16,.95))}
+  .detail-hero .tekst{position:absolute;left:0;right:0;bottom:50px;z-index:2}
+  .detail-hero h1{font-size:clamp(40px,6vw,72px);margin:12px 0 10px;line-height:1.05}
+  .detail-hero p{color:var(--crème);opacity:.85;font-size:18px;max-width:640px}
+  .detail-tekst{padding:80px 0 40px;display:grid;grid-template-columns:1.2fr 1fr;gap:56px}
+  .detail-tekst p{color:var(--crème);font-size:18px;line-height:1.85}
+  .facts{background:var(--paneel);border:1px solid var(--rand);border-radius:14px;padding:30px 32px;align-self:start}
+  .facts h3{font-size:22px;color:var(--goud-licht);margin-bottom:12px}
+  .facts ul{list-style:none;color:var(--crème)}
+  .facts li{padding:9px 0;border-top:1px solid var(--rand);font-size:15px}
+  .facts li::before{content:"· ";color:var(--goud);font-weight:bold}
+  .galerij{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:230px;gap:14px;margin-top:20px}
+  .galerij figure{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--rand);background:var(--paneel)}
+  .galerij figure:nth-child(1){grid-column:span 4;grid-row:span 2}
+  .galerij figure:nth-child(2),.galerij figure:nth-child(3){grid-column:span 2}
+  .galerij figure:nth-child(n+4){grid-column:span 3}
+  .galerij figure:nth-child(n+4):nth-child(-n+6){grid-column:span 2}
+  .galerij figure:hover img{transform:scale(1.04)}
+  .galerij img{transition:transform .8s}
+  .galerij figcaption{position:absolute;left:14px;bottom:12px;color:var(--crème);font-family:var(--serif);font-style:italic;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+  .aanbeveling{margin-top:60px;text-align:center}
+  .aanbeveling p{color:var(--zacht);max-width:640px;margin:14px auto 0;font-size:17px}
+  @media (max-width:860px){
+    .detail-tekst{grid-template-columns:1fr;gap:32px}
+    .galerij{grid-template-columns:1fr 1fr;grid-auto-rows:200px}
+    .galerij figure:nth-child(n){grid-column:span 1;grid-row:span 1}
+    .galerij figure:nth-child(1){grid-column:span 2;grid-row:span 2}
+  }
+
+  .sfeer{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .sfeer figure{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--rand);aspect-ratio:4/5;background:var(--paneel)}
+  .sfeer figure:nth-child(1),.sfeer figure:nth-child(6){aspect-ratio:auto;grid-row:span 2}
+  .sfeer img{transition:transform .8s}
+  .sfeer figure:hover img{transform:scale(1.05)}
+  @media (max-width:760px){ .sfeer{grid-template-columns:1fr 1fr} .sfeer figure:nth-child(n){grid-row:auto} }
+
+  a,a:visited,a:active{color:inherit;-webkit-tap-highlight-color:transparent;text-decoration:none}
+  .kamer,.andere a{-webkit-tap-highlight-color:transparent;outline:none;-webkit-user-select:none;user-select:none}
+  .kslider{position:relative;height:min(72vh,660px);border-radius:18px;overflow:hidden;border:1px solid var(--rand);background:#000;margin-top:24px}
+  .kslider .dia{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .9s ease;border:0;border-radius:0;background:#000}
+  .kslider .dia.actief{opacity:1}
+  .kslider .dia img{transform:scale(1.03);transition:transform 6s ease}
+  .kslider .dia.actief img{transform:scale(1)}
+  .kslider figcaption{position:absolute;left:24px;top:20px;z-index:2;color:var(--crème);font-family:var(--serif);font-style:italic;font-size:18px;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+  .kslider .pijl{z-index:3}
+  .kslider .stippen{bottom:18px;z-index:3}
+  @media (max-width:760px){ .kslider{height:58vh} .kslider .pijl{width:40px;height:40px;font-size:18px} }
+  .andere{padding-top:60px;margin-top:40px;border-top:1px solid var(--rand)}
+  .andere .kicker{margin-bottom:18px}
+  .andere .rij{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .andere a{position:relative;display:block;height:220px;border-radius:14px;overflow:hidden;border:1px solid var(--rand);text-decoration:none}
+  .andere img{transition:transform .8s}
+  .andere a:hover img{transform:scale(1.05)}
+  .andere span{position:absolute;left:0;right:0;bottom:0;padding:44px 22px 18px;background:linear-gradient(transparent,rgba(0,0,0,.9));color:var(--crème);font-family:var(--serif);font-size:22px}
+  @media (max-width:640px){ .andere .rij{grid-template-columns:1fr} }
+  .sfeerhotel{background:#000}
+  .hotelfoto{border-radius:16px;overflow:hidden;border:1px solid var(--rand);margin-bottom:18px;aspect-ratio:16/9;background:var(--paneel)}
+  .hotelraster{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .hotelraster .hotelfoto{margin-bottom:0}
+  @media (max-width:760px){ .hotelraster{grid-template-columns:1fr} }
+
+  footer{padding:36px 0 46px;text-align:center;font-size:14px;color:var(--zacht);background:var(--diep);border-top:1px solid var(--rand)}
+  footer em{font-family:var(--serif);color:var(--goud-licht);font-size:16px}
+</style>
+</head>
+<body>
+
+<!-- ============ STARTPAGINA ============ -->
+<div id="home">
+
+  <header class="hero" id="slider" aria-label="Fotoslider van de Boshut">
+    <div class="dia actief"><img src="img/boshut-buiten.jpg" alt="De Boshut in het bos"></div>
+    <div class="dia"><img src="img/boshut-woonkamer.jpg" alt="Woonkamer van de Boshut"></div>
+    <div class="dia"><img src="img/suite-1.jpg" alt="Slaapkamer van de suite"></div>
+    <div class="dia"><img src="img/boshut-kachel.jpg" alt="Houtkachel in de Boshut"></div>
+    <div class="dia"><img src="img/boshut-jacuzzi.jpg" alt="Buitenbad bij de Boshut"></div>
+    <div class="dia"><img src="img/suite-2.jpg" alt="Badkamer van de suite"></div>
+    <button class="pijl links" id="vorige" aria-label="Vorige foto">&#8249;</button>
+    <button class="pijl rechts" id="volgende" aria-label="Volgende foto">&#8250;</button>
+    <div class="inhoud" style="position:absolute;left:0;right:0;bottom:90px;z-index:2;text-align:center">
+      <div class="kicker">Van mij, voor jullie</div>
+      <h1>Een nachtje in het bos</h1>
+      <p>Een cadeau van mij aan jullie twee</p>
+    </div>
+    <div class="stippen" id="stippen"></div>
+  </header>
+
+  <section class="bericht">
+    <div class="wrap">
+      <div class="kaart">
+        <div class="kicker">Voor jullie twee</div>
+        <h2>Lieve papa en mama</h2>
+        <p>Heel erg bedankt voor alles wat jullie het afgelopen jaar voor mij hebben gedaan. Voor de warmte, de steun en dat jullie er altijd voor me zijn. Ik ben jullie dankbaar voor alles.</p>
+        <div class="ornament"></div>
+        <p>Jullie waren allebei erg druk dit jaar, en jullie verdienen even ontspanning. Daarom dit cadeautje van mij aan jullie: een nachtje weg in het bos, voor jullie tweeën. Ik hoop dat jullie hier samen leuke momenten gaan maken. Dat zijn toch de mooiste cadeautjes.</p>
+        <div class="ondertekening">Ik hou van jullie,<br>liefs en zo,<br>Enzo</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="bonkaart">
+        <div class="kicker">Cadeaubon</div>
+        <div class="bedrag">€350</div>
+        <p class="tekst">Voor 1 nacht in het bos. De overnachting is helemaal van mij.</p>
+        <div class="ornament" style="margin:22px auto 18px;width:48px"></div>
+        <p class="tekst" style="font-size:15px;line-height:1.7;color:var(--goud-licht);font-style:italic">(Ik raad jullie ook zeker aan om bij Huisje James te gaan eten, dat ligt op loopafstand.)</p>
+      </div>
+
+      <div class="kop">
+        <div class="kicker">Een nachtje weg in het bos</div>
+        <h2>Kies hieronder jullie kamer</h2>
+        <p>Klik op een kamer om alles erover te zien, inclusief de foto's.</p>
+      </div>
+
+      <div class="kamers">
+        <a class="kamer aanbevolen" href="#boshut">
+          <div class="beeld"><img src="img/boshut-buiten.jpg" alt="De Boshut"></div>
+          <span class="lijn">Mijn aanrader</span>
+          <div class="naam"><h3>De Boshut</h3><span>Een luxe boshut met eigen terras en buitenbad</span></div>
+        </a>
+        <a class="kamer" href="#suite">
+          <div class="beeld"><img src="img/suite-1.jpg" alt="Comfort deluxe suite"></div>
+          <span class="lijn">Suite</span>
+          <div class="naam"><h3>Comfort deluxe suite</h3><span>Boutique suite met bubbelbad en balkon</span></div>
+        </a>
+        <a class="kamer" href="#goedkoop">
+          <div class="beeld"><img src="img/tuinsuite-1.jpg" alt="Tuinsuite met bubbelbad"></div>
+          <span class="lijn">Met bubbelbad</span>
+          <div class="naam"><h3>Tuinsuite | Bubbelbad</h3><span>Ruime kamer met eigen terras en buitenbad</span></div>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="diner">
+    <div class="wrap raster">
+      <div class="foto"><img src="img/boshut-bord.jpg" alt="Wegwijzer naar Huisje James en de Boshut"></div>
+      <div>
+        <div class="kicker">Mijn aanrader</div>
+        <h2 style="font-family:var(--serif);font-weight:normal;font-size:clamp(44px,6vw,68px);margin-top:12px;line-height:1.05;color:var(--goud-licht)">Diner bij Huisje James</h2>
+        <p style="font-size:18px;color:var(--crème)">Een gastronomisch restaurant op een rietgedekt huisje op de Veluwe, op loopafstand van de kamers. Een seizoensmenu met lokale ingrediënten, wild en producten uit de eigen moestuin.</p>
+        <ul>
+          <li>6- of 7-gangendiner, samengesteld door de chef</li>
+          <li>À la carte op donderdag en zondag</li>
+        </ul>
+        <p>Reserveren: <span style="color:var(--crème)">055 - 202 09 26</span> of <span style="color:var(--crème)">info@huisjejames.nl</span>. Het restaurant ligt op loopafstand van de kamers.</p>
+      </div>
+    </div>
+    <div class="wrap" style="margin-top:64px">
+      <div class="kicker" style="margin-bottom:18px">Sfeer bij Huisje James</div>
+      <div class="sfeer">
+        <figure><img src="img/huisje-11.jpg" alt="Het rietgedekte restaurant"></figure>
+        <figure><img src="img/huisje-1.jpg" alt="Een gerecht op een wit bord"></figure>
+        <figure><img src="img/huisje-10.jpg" alt="Eettafel bij het raam"></figure>
+        <figure><img src="img/huisje-8.jpg" alt="De bar met lampen"></figure>
+        <figure><img src="img/huisje-9.jpg" alt="De grote lounge met houten balken"></figure>
+        <figure><img src="img/huisje-3.jpg" alt="Dessert in het donker"></figure>
+        <figure><img src="img/huisje-4.jpg" alt="Vis met groene groenten"></figure>
+        <figure><img src="img/huisje-6.jpg" alt="Gerecht op steen"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sfeerhotel">
+    <div class="wrap">
+      <div class="kop" style="text-align:center">
+        <div class="kicker">Het hotel</div>
+        <h2>Van der Valk Hotel Apeldoorn – de Cantharel</h2>
+      </div>
+      <div class="hotelfoto"><img src="img/hotel-1.jpg" alt="Het hotel in de avond met de verlichte tuin"></div>
+      <div class="hotelraster">
+        <div class="hotelfoto"><img src="img/hotel-2.jpg" alt="Het hotel met het zwembad en de tuin"></div>
+        <div class="hotelfoto"><img src="img/hotel-3.jpg" alt="De tuin met ligstoelen in de avond"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kop" style="text-align:center">
+        <div class="kicker">Jullie planning</div>
+        <h2>Een nachtje in het bos</h2>
+        <p style="margin-left:auto;margin-right:auto">Zo kan het er uitzien. Pas het vooral aan naar wat jullie leuk vinden.</p>
+      </div>
+      <div class="planning">
+        <div class="dagkop">Dag 1</div>
+        <div class="stap"><div class="tijd">Middag</div><h3>Vroeg vertrekken en wandelen</h3><p>Op tijd op pad, de bossen in. Een wandeling om de omgeving te verkennen en een frisse neus te halen.</p></div>
+        <div class="stap"><div class="tijd">Vanaf 15:00</div><h3>Inchecken en even settelen</h3><p>Inchecken in het hotel vanaf 15:00 uur. Spullen op de kamer en even neerstrijken in het bos.</p></div>
+        <div class="stap"><div class="tijd">Avond</div><h3>Diner bij Huisje James</h3><p>Op loopafstand van de Boshut of de suite. Kies zelf het menu en de wijn.</p></div>
+        <div class="stap"><div class="tijd">Nacht</div><h3>Slapen in het bos</h3><p>Rustig slapen in je eigen kamer, met de haard of het bubbelbad naar wens.</p></div>
+        <div class="dagkop" style="margin-top:12px">Dag 2</div>
+        <div class="stap"><div class="tijd">Ochtend</div><h3>Lekker wakker worden</h3><p>Geen haast. Misschien nog even naar de sauna in het hotel, als jullie daar zin in hebben.</p></div>
+        <div class="stap"><div class="tijd">Voor 11:00</div><h3>Uitchecken</h3><p>Uitchecken uiterlijk om 11:00 uur, dan spullen inpakken.</p></div>
+        <div class="stap"><div class="tijd">Middag</div><h3>Nog wat wandelen</h3><p>Nog een laatste wandeling in het bos, voordat jullie verder gaan.</p></div>
+        <div class="stap"><div class="tijd">Daarna</div><h3>Op bezoek bij Peter en Monique</h3><p>Even langs om gezellig bij te praten.</p></div>
+        <div class="stap" style="padding-bottom:0"><div class="tijd">Tot slot</div><h3>Terug naar huis</h3><p>Op de terugweg, met een mooie herinnering.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <em>Ik hou van jullie,<br>liefs en zo,<br>Enzo</em>
+  </footer>
+</div>
+
+<!-- ============ DE BOSHUT ============ -->
+<div id="boshut" class="subpagina verborgen">
+  <div class="terug"><div class="wrap"><button data-home>&larr; Terug naar de startpagina</button><span>De Boshut</span></div></div>
+  <div class="detail-hero">
+    <img src="img/boshut-buiten.jpg" alt="De Boshut in het bos">
+    <div class="tekst wrap"><div class="kicker">Mijn aanrader</div><h1>De Boshut</h1><p>Een luxe boshut in het bos, met een eigen terras en verwarmd buitenbad.</p></div>
+  </div>
+  <div class="wrap">
+    <div class="detail-tekst">
+      <div>
+        <p>Een rustige, privé plek in het bos aan de rand van de Veluwe. Met een houtkachel en een zithoek, en een terras met verwarmd buitenbad. De kinderen slapen op de vide. Het hotel en het restaurant zijn op korte wandelafstand.</p>
+      </div>
+      <div class="facts">
+        <h3>In de Boshut</h3>
+        <ul>
+          <li>60 m², tweepersoonsbed en een ligbad en/of douche</li>
+          <li>Houtkachel met een mand haardhout</li>
+          <li>Eigen terras met verwarmd buitenbad</li>
+          <li>Dagelijks gevulde koelkast en gratis minibar</li>
+          <li>Gebruik van wellness en fitness</li>
+          <li>Check-in vanaf 15:00, check-out tot 11:00</li>
+        </ul>
+      </div>
+    </div>
+    <div class="galerij">
+      <figure><img src="img/boshut-woonkamer.jpg" alt="Woonkamer"><figcaption>De woonkamer</figcaption></figure>
+      <figure><img src="img/boshut-kachel.jpg" alt="Houtkachel"><figcaption>De haard</figcaption></figure>
+      <figure><img src="img/boshut-jacuzzi.jpg" alt="Buitenbad"><figcaption>Het buitenbad</figcaption></figure>
+      <figure><img src="img/boshut-slaapkamer.jpg" alt="Slaapkamer"><figcaption>De slaapkamer</figcaption></figure>
+      <figure><img src="img/boshut-eetkamer.jpg" alt="Eettafel"><figcaption>De eettafel</figcaption></figure>
+      <figure><img src="img/boshut-bord.jpg" alt="Bordje naar Huisje James"><figcaption>De weg er naartoe</figcaption></figure>
+    </div>
+    <div class="aanbeveling">
+      <div class="kicker">Mijn voorstel</div>
+      <p>Dit is de kamer die ik jullie het liefst gun. Het bos, de haard en het buitenbad maken het bijzonder.</p>
+      <p style="margin-top:28px"><button class="knop" data-home>Terug naar de startpagina</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DE SUITE ============ -->
+<div id="suite" class="subpagina verborgen">
+  <div class="terug"><div class="wrap"><button data-home>&larr; Terug naar de startpagina</button><span>Comfort deluxe suite</span></div></div>
+  <div class="detail-hero">
+    <img src="img/suite-1.jpg" alt="Comfort deluxe suite">
+    <div class="tekst wrap"><div class="kicker">Suite</div><h1>Comfort deluxe suite</h1><p>Een warme boutique suite met een open badkamer en bubbelbad.</p></div>
+  </div>
+  <div class="wrap">
+    <div class="detail-tekst">
+      <div>
+        <p>Een warme suite in boutiquestijl op de tweede verdieping van het hotel. Met een balkon, een sfeervolle zithoek en een open badkamer met bubbelbad.</p>
+      </div>
+      <div class="facts">
+        <h3>In de suite</h3>
+        <ul>
+          <li>45 m², met een balkon</li>
+          <li>Open badkamer met bubbelbad, plus een afgesloten douche en toilet</li>
+          <li>Tweepersoonsbed met topper</li>
+          <li>Nespresso, koelkast en flatscreen</li>
+          <li>Gebruik van wellness en fitness</li>
+          <li>Check-in vanaf 15:00, check-out tot 11:00</li>
+        </ul>
+      </div>
+    </div>
+    <div class="galerij">
+      <figure><img src="img/suite-1.jpg" alt="Slaapkamer"><figcaption>De slaapkamer</figcaption></figure>
+      <figure><img src="img/suite-3.jpg" alt="Zithoek"><figcaption>De zithoek</figcaption></figure>
+      <figure><img src="img/suite-2.jpg" alt="Badkamer"><figcaption>De badkamer</figcaption></figure>
+      <figure><img src="img/suite-4.jpg" alt="Bubbelbad"><figcaption>Het bubbelbad</figcaption></figure>
+      <figure><img src="img/suite-5.jpg" alt="Suite"><figcaption>De suite</figcaption></figure>
+      <figure><img src="img/suite-6.jpg" alt="Geheel"><figcaption>Het geheel</figcaption></figure>
+    </div>
+    <div class="aanbeveling">
+      <div class="kicker">Alternatief</div>
+      <p>Een goede keuze als jullie graag in het hotel verblijven, met veel ruimte en een bubbelbad.</p>
+      <p style="margin-top:28px"><button class="knop" data-home>Terug naar de startpagina</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GOEDKOPERE KAMER ============ -->
+<div id="goedkoop" class="subpagina verborgen">
+  <div class="terug"><div class="wrap"><button data-home>&larr; Terug naar de startpagina</button><span>Tuinsuite | Bubbelbad</span></div></div>
+  <div class="detail-hero"><img src="img/tuinsuite-1.jpg" alt="Tuinsuite"></div>
+  <div class="wrap">
+    <div class="detail-tekst">
+      <div>
+        <p>Een schitterende, ruime hotelkamer met een eigen afgesloten terras, met een buitenbad en een bubbelbad. Een bijzondere plek voor jullie tweeën.</p>
+      </div>
+      <div class="facts">
+        <h3>In de tuinsuite</h3>
+        <ul>
+          <li>50 m², met een king-size bed</li>
+          <li>Eigen afgesloten terras met buitenbad en bubbelbad</li>
+          <li>Aparte douche in de badkamer</li>
+          <li>Nespresso, koelkast met 2 flesjes water, flatscreen en kluis</li>
+          <li>Check-in vanaf 15:00, check-out tot 11:00</li>
+        </ul>
+      </div>
+    </div>
+    <div class="galerij">
+      <figure><img src="img/tuinsuite-1.jpg" alt="Slaapkamer van de tuinsuite"><figcaption>De slaapkamer</figcaption></figure>
+      <figure><img src="img/tuinsuite-2.jpg" alt="Het bubbelbad op het terras"><figcaption>Het bubbelbad op het terras</figcaption></figure>
+      <figure><img src="img/tuinsuite-3.jpg" alt="Badkamer"><figcaption>De badkamer</figcaption></figure>
+      <figure><img src="img/tuinsuite-4.jpg" alt="Badkamer met ligbad en douche"><figcaption>De badkamer met ligbad en douche</figcaption></figure>
+      <figure><img src="img/tuinsuite-5.jpg" alt="Suite met zithoek"><figcaption>De suite</figcaption></figure>
+      <figure><img src="img/tuinsuite-6.jpg" alt="Het terras van de tuinsuite"><figcaption>De tuin</figcaption></figure>
+    </div>
+    <div class="aanbeveling">
+      <p style="margin-top:0"><button class="knop" data-home>Terug naar de startpagina</button></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Fotoslider
+  const dia = Array.from(document.querySelectorAll('#slider .dia'));
+  const stippenEl = document.getElementById('stippen');
+  let huidig = 0, timer;
+  dia.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'stip' + (i === 0 ? ' actief' : '');
+    b.setAttribute('aria-label', 'Foto ' + (i + 1));
+    b.addEventListener('click', () => { toon(i); start(); });
+    stippenEl.appendChild(b);
+  });
+  function toon(i){
+    dia[huidig].classList.remove('actief');
+    stippenEl.children[huidig].classList.remove('actief');
+    huidig = (i + dia.length) % dia.length;
+    dia[huidig].classList.add('actief');
+    stippenEl.children[huidig].classList.add('actief');
+  }
+  function start(){ clearInterval(timer); timer = setInterval(() => toon(huidig + 1), 5500); }
+  document.getElementById('volgende').addEventListener('click', () => { toon(huidig + 1); start(); });
+  document.getElementById('vorige').addEventListener('click', () => { toon(huidig - 1); start(); });
+  start();
+
+  // Pagina's: startpagina en subpagina's via hash
+  const pagina = {
+    home: document.getElementById('home'),
+    boshut: document.getElementById('boshut'),
+    suite: document.getElementById('suite'),
+    goedkoop: document.getElementById('goedkoop')
+  };
+  function route(){
+    const naam = (location.hash || '#home').slice(1);
+    const doel = pagina[naam] ? naam : 'home';
+    Object.keys(pagina).forEach(k => pagina[k].classList.toggle('verborgen', k !== doel));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  window.addEventListener('hashchange', route);
+  document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { location.hash = 'home'; }));
+  // Foto's op elke kamerpagina als grote, doorbladerbare slider
+  document.querySelectorAll('.subpagina .galerij').forEach(g => {
+    const kader = document.createElement('div');
+    kader.className = 'kslider';
+    const figs = Array.from(g.querySelectorAll('figure')).map(f => f.cloneNode(true));
+    const stipEl = document.createElement('div');
+    stipEl.className = 'stippen';
+    figs.forEach((f, n) => {
+      f.className = 'dia' + (n === 0 ? ' actief' : '');
+      kader.appendChild(f);
+      const b = document.createElement('button');
+      b.className = 'stip' + (n === 0 ? ' actief' : '');
+      b.setAttribute('aria-label', 'Foto ' + (n + 1));
+      stipEl.appendChild(b);
+    });
+    const vorige = document.createElement('button');
+    vorige.className = 'pijl links'; vorige.setAttribute('aria-label', 'Vorige foto'); vorige.innerHTML = '&#8249;';
+    const volgende = document.createElement('button');
+    volgende.className = 'pijl rechts'; volgende.setAttribute('aria-label', 'Volgende foto'); volgende.innerHTML = '&#8250;';
+    kader.append(vorige, volgende, stipEl);
+    const kop = document.createElement('div');
+    kop.className = 'kicker';
+    kop.style.marginTop = '56px';
+    kop.textContent = "Blader door alle foto's";
+    g.after(kop, kader);
+
+    let huidig = 0, timer;
+    const ga = n => {
+      figs[huidig].classList.remove('actief');
+      stipEl.children[huidig].classList.remove('actief');
+      huidig = (n + figs.length) % figs.length;
+      figs[huidig].classList.add('actief');
+      stipEl.children[huidig].classList.add('actief');
+    };
+    const herstart = () => { clearInterval(timer); timer = setInterval(() => ga(huidig + 1), 6000); };
+    Array.from(stipEl.children).forEach((b, n) => b.addEventListener('click', () => { ga(n); herstart(); }));
+    volgende.addEventListener('click', () => { ga(huidig + 1); herstart(); });
+    vorige.addEventListener('click', () => { ga(huidig - 1); herstart(); });
+    herstart();
+  });
+
+  // Onderaan elke kamerpagina de andere kamers tonen
+  const kamerKaarten = {
+    boshut:  { naam: 'De Boshut', foto: 'img/boshut-buiten.jpg' },
+    suite:   { naam: 'Comfort deluxe suite', foto: 'img/suite-1.jpg' },
+    goedkoop:{ naam: 'Tuinsuite | Bubbelbad', foto: 'img/tuinsuite-1.jpg' }
+  };
+  Object.keys(kamerKaarten).forEach(sleutel => {
+    const blok = document.createElement('div');
+    blok.className = 'wrap andere';
+    const andere = Object.keys(kamerKaarten).filter(k => k !== sleutel);
+    blok.innerHTML = '<div class="kicker">Bekijk ook</div>' +
+      '<div class="rij">' + andere.map(k =>
+        '<a href="#' + k + '"><img src="' + kamerKaarten[k].foto + '" alt="' + kamerKaarten[k].naam + '"><span>' + kamerKaarten[k].naam + '</span></a>'
+      ).join('') + '</div>';
+    pagina[sleutel].appendChild(blok);
+  });
+
+  route();
+</script>
+
+</body>
+</html>
